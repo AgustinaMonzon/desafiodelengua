@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Desafío de Lengua – Seño Agus</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="contenedor">
+      <header class="encabezado">
+        <span class="insignia">Creado con ♥ por Seño Agus</span>
+        <h1>Desafío de Lengua – 6.º Grado</h1>
+        <p class="subtitulo">
+          Repasá la teoría corta y practicá desde el celu o la compu
+        </p>
+      </header>
+
+      <!-- PANTALLA DE INICIO -->
+      <main id="pantalla-inicio" class="tarjeta activa">
+        <h2>Elegí una misión para estudiar y jugar</h2>
+        <p class="instruccion">
+          Cada misión tiene su ficha de <strong>Teoría</strong> separada y
+          clara, y un modo <strong>A jugar</strong> sin apuro con pistas de la
+          Seño Agus.
+        </p>
+
+        <div class="grilla-misiones">
+          <button class="btn-mision" onclick="iniciarMision('palabras')">
+            <span class="icono">🏷️</span>
+            <strong>1. Clases de palabras</strong>
+            <small
+              >Género y número, sustantivos, adjetivos, verbos, adverbios y
+              conectores</small
+            >
+          </button>
+
+          <button class="btn-mision" onclick="iniciarMision('constructor')">
+            <span class="icono">🧩</span>
+            <strong>2. Armado de oraciones</strong>
+            <small
+              >Sujeto simple/compuesto, PV, MD, MI y circunstanciales</small
+            >
+          </button>
+
+          <button class="btn-mision" onclick="iniciarMision('sintaxis')">
+            <span class="icono">🔍</span>
+            <strong>3. Detective sintáctico</strong>
+            <small>OB, S/P, núcleos, MD, MI y CC paso a paso</small>
+          </button>
+        </div>
+      </main>
+
+      <!-- PANTALLA DE MISION -->
+      <section id="pantalla-juego" class="tarjeta oculta">
+        <div class="barra-superior">
+          <button class="btn-secundario" onclick="volverInicio()">
+            ← Menú
+          </button>
+          <div class="controles-derecha">
+            <button
+              id="btn-sonido"
+              class="btn-secundario"
+              onclick="alternarSonido()"
+              title="Activar o silenciar sonido"
+            >
+              🔊 Sonido
+            </button>
+            <div class="pestanas-modo">
+              <button
+                id="tab-teoria"
+                class="btn-tab"
+                onclick="cambiarModo('teoria')"
+              >
+                📘 Teoría
+              </button>
+              <button
+                id="tab-juego"
+                class="btn-tab activa"
+                onclick="cambiarModo('juego')"
+              >
+                🎮 A jugar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h2 id="titulo-mision"></h2>
+
+        <!-- VISTA TEORIA -->
+        <div id="vista-teoria" class="oculta">
+          <div id="contenido-teoria"></div>
+          <div class="acciones-pie">
+            <button class="btn-principal" onclick="cambiarModo('juego')">
+              Ir a practicar →
+            </button>
+          </div>
+        </div>
+
+        <!-- VISTA JUEGO -->
+        <div id="vista-juego">
+          <div class="subbarra-juego">
+            <span id="progreso-texto">Ejercicio 1 de 1</span>
+            <span id="linternas" title="Pistas disponibles">🔦🔦🔦</span>
+          </div>
+
+          <div id="area-contenido"></div>
+
+          <div id="caja-feedback" class="feedback oculta"></div>
+
+          <div class="acciones-pie">
+            <button
+              id="btn-siguiente"
+              class="btn-principal oculta"
+              onclick="siguienteConsigna()"
+            >
+              Continuar →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANTALLA FINAL -->
+      <section id="pantalla-final" class="tarjeta oculta">
+        <h2>¡Misión completada! 🎉</h2>
+        <p id="resumen-puntaje" class="puntaje-grande"></p>
+        <p id="mensaje-detalle" class="instruccion"></p>
+        <div class="firma-final">
+          <strong
+            >"¡Qué buen esfuerzo! Practicar con calma y revisar las pistas hace
+            que todo se entienda mucho mejor."</strong
+          >
+          <span>— Seño Agus</span>
+        </div>
+        <div class="botones-final">
+          <button class="btn-secundario" onclick="reiniciarMisionActual()">
+            Repetir misión
+          </button>
+          <button class="btn-principal" onclick="volverInicio()">
+            Elegir otra misión
+          </button>
+        </div>
+      </section>
+
+      <footer class="pie">
+        Material interactivo de práctica • Diseñado por
+        <strong>Seño Agus</strong>
+      </footer>
+    </div>
+
+    <script src="datos.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
