@@ -6,6 +6,7 @@ let indiceBloqueSintaxis = 0;
 let huboErrorEnEstaPregunta = false;
 let sonidoActivo = true;
 let audioCtx = null;
+let opcionesActualesMezcladas = [];
 
 function obtenerAudioCtx() {
   if (!sonidoActivo) return null;
@@ -67,6 +68,17 @@ function alternarSonido() {
   } else {
     btn.textContent = "🔇 Silencio";
   }
+}
+
+function mezclarArray(lista) {
+  const copia = lista.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = copia[i];
+    copia[i] = copia[j];
+    copia[j] = temp;
+  }
+  return copia;
 }
 
 function mostrarPantalla(id) {
@@ -167,6 +179,16 @@ function mostrarFeedback(tipo, mensaje) {
   caja.textContent = mensaje;
 }
 
+function prepararOpcionesMezcladas(item) {
+  const opcionesConIndice = item.opciones.map(function (texto, idxOriginal) {
+    return {
+      texto: texto,
+      esCorrecta: idxOriginal === item.correcta
+    };
+  });
+  opcionesActualesMezcladas = mezclarArray(opcionesConIndice);
+}
+
 function renderizarConsigna() {
   ocultarFeedback();
   actualizarBarra();
@@ -176,8 +198,9 @@ function renderizarConsigna() {
   const item = DATOS_JUEGO[misionActual].ejercicios[indicePregunta];
 
   if (misionActual === "palabras") {
-    const opcionesHTML = item.opciones.map(function (op, idx) {
-      return '<button class="btn-opcion" onclick="verificarOpcion(' + idx + ')">' + op + "</button>";
+    prepararOpcionesMezcladas(item);
+    const opcionesHTML = opcionesActualesMezcladas.map(function (op, idx) {
+      return '<button class="btn-opcion" onclick="verificarOpcion(' + idx + ')">' + op.texto + "</button>";
     }).join("");
 
     area.innerHTML =
@@ -187,8 +210,9 @@ function renderizarConsigna() {
   }
 
   if (misionActual === "constructor") {
-    const opcionesHTML = item.opciones.map(function (op, idx) {
-      return '<button class="btn-opcion" onclick="verificarOpcion(' + idx + ')">' + op + "</button>";
+    prepararOpcionesMezcladas(item);
+    const opcionesHTML = opcionesActualesMezcladas.map(function (op, idx) {
+      return '<button class="btn-opcion" onclick="verificarOpcion(' + idx + ')">' + op.texto + "</button>";
     }).join("");
 
     area.innerHTML =
@@ -205,9 +229,10 @@ function renderizarConsigna() {
 
 function verificarOpcion(indiceElegido) {
   const item = DATOS_JUEGO[misionActual].ejercicios[indicePregunta];
+  const opcionElegida = opcionesActualesMezcladas[indiceElegido];
   const botones = document.querySelectorAll(".btn-opcion");
 
-  if (indiceElegido === item.correcta) {
+  if (opcionElegida && opcionElegida.esCorrecta) {
     if (!huboErrorEnEstaPregunta) aciertos++;
     botones.forEach(function (b) {
       b.disabled = true;
@@ -222,6 +247,36 @@ function verificarOpcion(indiceElegido) {
     sonarPista();
     mostrarFeedback("pista", "Pista de la Seño Agus: " + item.pista);
   }
+}
+
+function obtenerOpcionesSintaxis(item) {
+  const distractoresGenerales = [
+    "MD",
+    "MI",
+    "N",
+    "NV",
+    "CC de lugar",
+    "CC de tiempo",
+    "CC de modo",
+    "CC de compañía",
+    "CC de cantidad",
+    "Nexo"
+  ];
+
+  const baseOpciones = Array.isArray(item.opcionesFunciones)
+    ? item.opcionesFunciones
+    : item.bloques.map(function (b) {
+        return b.funcion;
+      });
+
+  const combinadas = baseOpciones.slice();
+  distractoresGenerales.forEach(function (fn) {
+    if (combinadas.length < 8 && combinadas.indexOf(fn) === -1) {
+      combinadas.push(fn);
+    }
+  });
+
+  return mezclarArray(combinadas);
 }
 
 function renderizarSintaxis() {
@@ -247,7 +302,8 @@ function renderizarSintaxis() {
   }).join("");
 
   const bloqueActual = item.bloques[indiceBloqueSintaxis];
-  const chipsHTML = item.opcionesFunciones.map(function (fn) {
+  const opcionesMezcladas = obtenerOpcionesSintaxis(item);
+  const chipsHTML = opcionesMezcladas.map(function (fn) {
     return '<button class="btn-chip" onclick="verificarBloqueSintaxis(\'' + fn.replace(/'/g, "\\'") + "')\">" + fn + "</button>";
   }).join("");
 
